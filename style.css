@@ -1,0 +1,63 @@
+:root { --vermelho: #d7261e; --preto: #191414; --amarelo: #ffc414; --branco: #fff; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 130px; }
+body { margin: 0; background: var(--branco); color: var(--preto); font: 16px/1.5 Figtree, system-ui, sans-serif; }
+h1, h2, h3, .logo { font-family: "Bricolage Grotesque", Impact, sans-serif; line-height: 1.1; }
+header { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 12px 5%; background: var(--preto); }
+.logo { color: var(--amarelo); font-size: 1.3rem; text-decoration: none; }
+button, .banner a { min-height: 44px; padding: 8px 16px; border: 2px solid var(--preto); border-radius: 10px; background: var(--branco); color: var(--preto); font: 600 1rem Figtree, sans-serif; cursor: pointer; }
+header button, .banner a { background: var(--amarelo); }
+.principal { width: 100%; background: var(--vermelho); border-color: var(--vermelho); color: var(--branco); }
+.banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 48px 5%; background: var(--vermelho); color: var(--branco); }
+.banner h1 { max-width: 14ch; margin: 0; font-size: clamp(2.2rem, 7vw, 4.5rem); }
+.banner a { display: inline-block; text-decoration: none; }
+.banner span { font-size: clamp(3rem, 9vw, 7rem); }
+nav { position: sticky; top: 68px; display: flex; gap: 24px; overflow-x: auto; padding: 14px 5%; background: var(--amarelo); }
+nav a { color: var(--preto); font-weight: 600; }
+main { padding: 16px 5% 60px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+article { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 16px; box-shadow: 0 4px 18px #19141422; transition: transform .2s; }
+article:hover { transform: translateY(-3px); }
+article h3, article p { margin: 0; }
+article p { flex: 1; }
+.foto { display: grid; place-items: center; height: 140px; border-radius: 10px; background: var(--amarelo); font-size: 4.5rem; overflow: hidden; }
+.foto img { width: 100%; height: 100%; object-fit: cover; }
+dialog { width: min(440px, 100%); border: 0; padding: 20px; border-radius: 16px; }
+dialog::backdrop { background: #000a; }
+#carrinho { height: 100%; max-height: 100%; margin: 0 0 0 auto; border-radius: 0; }
+#carrinho[open] { animation: entrar .25s ease-out; }
+@keyframes entrar { from { transform: translateX(100%); } }
+.topo { display: flex; justify-content: space-between; align-items: center; }
+label { display: block; margin: 10px 0; font-weight: 600; }
+input, select, textarea { display: block; width: 100%; padding: 10px; border: 1px solid #888; border-radius: 8px; font: inherit; }
+.caixa { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.caixa input { width: 20px; height: 20px; }
+fieldset { margin: 0; padding: 0; border: 0; }
+.item { padding: 12px 0; border-bottom: 1px solid #ddd; }
+.item span { float: right; }
+.item small { display: block; }
+#erro { color: var(--vermelho); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Visual novo */
+body { background: #fff8e8; }
+article { background: var(--branco); border: 2px solid var(--preto); box-shadow: 5px 5px 0 var(--preto); }
+article:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--vermelho); }
+.banner { border-bottom: 10px solid var(--preto); }
+.banner button { margin: 4px 0 0 8px; }
+nav { gap: 10px; }
+nav a { padding: 8px 18px; border: 2px solid var(--preto); border-radius: 30px; text-decoration: none; white-space: nowrap; }
+nav a.ativo { background: var(--preto); color: var(--amarelo); }
+#busca { margin: 20px 5% 0; width: 90%; border: 2px solid var(--preto); border-radius: 30px; }
+#aviso { position: fixed; bottom: 20px; left: 50%; translate: -50% 150px; padding: 12px 20px; border-radius: 30px; background: var(--preto); color: var(--amarelo); transition: translate .3s; white-space: nowrap; }
+#aviso.visivel { translate: -50% 0; }
+#pilha { display: flex; flex-direction: column; gap: 3px; width: 75%; margin: 12px auto; text-align: center; font-size: .8rem; font-weight: 600; }
+#pilha span { background: #f2b35d; border-radius: 6px; padding: 2px; }
+#pilha span:first-child { border-radius: 40px 40px 6px 6px; padding: 10px; }
+#pilha span:last-child { border-radius: 6px 6px 20px 20px; padding: 8px; }
+#pilha [data-c="Carne bovina"] { background: #6b3a22; color: #fff; }
+#pilha [data-c="Alface"], #pilha [data-c="Picles"], #pilha [data-c="Vegetariano"] { background: #8fca4f; }
+#pilha [data-c="Tomate"], #pilha [data-c="Bacon"], #pilha [data-c="Molho"] { background: #e4572e; color: #fff; }
+#pilha [data-c="Queijo"], #pilha [data-c="Cheddar"], #pilha [data-c="Ovo"] { background: var(--amarelo); }
+#sugestao { width: 100%; margin-top: 12px; background: var(--amarelo); }
