@@ -18,4 +18,21 @@ const PRODUTOS = [
 
 const TIPOS = [ { nome: "Carne bovina", preco: 0 }, { nome: "Frango crocante", preco: 0 }, { nome: "Vegetariano", preco: 2 } ];
 const TAMANHOS = [ { nome: "Normal", preco: 0 }, { nome: "Grande", preco: 6 } ];
-const EXTRAS = [ { nome: "Queijo", preco: 3 }, { nome: "Bacon", preco: 4 }, { nome: "Ovo", preco: 2 } ];
+const EXTRAS = [
+  { nome: "Queijo", preco: 3 },
+  { nome: "Cheddar", preco: 3 },
+  { nome: "Catupiry", preco: 4 },
+  { nome: "Bacon", preco: 4 },
+  { nome: "Ovo", preco: 2 },
+  { nome: "Carne extra", preco: 7 },
+  { nome: "Frango desfiado", preco: 5 },
+  { nome: "Calabresa", preco: 4 },
+  { nome: "Presunto", preco: 3 },
+  { nome: "Cebola caramelizada", preco: 3 },
+  { nome: "Picles", preco: 2 },
+  { nome: "Alface", preco: 1 },
+  { nome: "Tomate", preco: 1 },
+  { nome: "Milho", preco: 1.5 },
+  { nome: "Batata palha", preco: 2 },
+  { nome: "Molho especial", preco: 1.5 }
+];
