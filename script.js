@@ -1,188 +1,119 @@
-const $ = (s) => document.querySelector(s);
-const real = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const limpo = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const achar = (lista, nome) => lista.find((o) => o.nome === nome);
-const produto = (id) => PRODUTOS.find((p) => p.id === id);
+const WHATSAPP = "5527999999999"; // troque pelo número da loja
+const TAXA = 5;
 
-let carrinho = [];
-try {
-  carrinho = JSON.parse(localStorage.getItem("carrinho") || "[]").filter((i) => produto(i.id));
-} catch { carrinho = []; }
+const produtos = [
+  ["Clássicos","🍔","X-Burger",15,"Carne, queijo e molho da casa"],
+  ["Clássicos","🥬","X-Salada",18,"Carne, queijo, alface e tomate"],
+  ["Clássicos","🥓","X-Bacon",20,"Carne, queijo e bacon crocante"],
+  ["Clássicos","🍳","X-Egg",17,"Carne, queijo e ovo"],
+  ["Especiais","🔥","X-Tudo",25,"Carne, bacon, ovo, presunto, calabresa e salada"],
+  ["Especiais","🍗","X-Frango",23,"Frango grelhado, queijo, alface e catupiry"],
+  ["Especiais","🌭","X-Calabresa",19,"Carne, calabresa, queijo e vinagrete"],
+  ["Especiais","🌱","Veggie",23,"Hambúrguer de grão-de-bico, queijo e salada"],
+  ["Acompanhamentos","🍟","Batata frita",13,"Porção média"],
+  ["Acompanhamentos","🧅","Anéis de cebola",15,"Porção com 10"],
+  ["Bebidas","🧃","Suco natural",9,"Laranja, 400 ml"]
+].map(([cat,icone,nome,preco,desc]) => ({cat,icone,nome,preco,desc}));
 
-// Preço sempre calculado a partir de produtos.js
-function unitario(item) {
-  let total = produto(item.id).preco;
-  total += achar(TIPOS, item.tipo)?.preco || 0;
-  total += achar(TAMANHOS, item.tamanho)?.preco || 0;
-  (item.extras || []).forEach((e) => (total += achar(EXTRAS, e)?.preco || 0));
-  return total;
+const sabores = ["Coca-Cola", "Coca-Cola Zero", "Guaraná", "Guaraná Zero", "Pepsi", "Pepsi Zero"];
+const tamanhos = [
+  { desc: "Lata 350 ml", preco: 7 },
+  { desc: "Garrafa 600 ml", preco: 9 },
+  { desc: "Garrafa 1,5 litro", preco: 13 }
+];
+
+sabores.forEach(sabor => tamanhos.forEach(t =>
+  produtos.push({ cat: "Bebidas", icone: "🥤", nome: `${sabor} ${t.desc}`, preco: t.preco, desc: t.desc })
+));
+
+const extras = [["Carne extra",7],["Queijo cheddar",3],["Catupiry",4],["Bacon",5],["Ovo",2.5],["Calabresa",4],["Presunto",3],["Frango desfiado",5],["Cebola caramelizada",3],["Picles",2],["Alface e tomate",2],["Milho",1.5],["Batata palha",2],["Molho especial",1.5]];
+const etapas = ["Pedido recebido","Em preparo","Montando o lanche"];
+const DURACAO = {entrega:45, retirada:20}; // minutos
+
+const $ = s => document.querySelector(s);
+const real = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const form = $("#form");
+let categoria = "Todos";
+let carrinho = JSON.parse(localStorage.getItem("carrinho") || "[]");
+
+function menu() {
+  const cats = ["Todos", ...new Set(produtos.map(p => p.cat))];
+  $("#categorias").innerHTML = cats.map(c => `<button class="${c === categoria ? "ativo" : ""}" data-cat="${c}">${c}</button>`).join("");
+  const termo = $("#busca").value.toLowerCase();
+  const lista = produtos.filter(p => (categoria === "Todos" || p.cat === categoria) && (p.nome + p.desc).toLowerCase().includes(termo));
+  $("#cardapio").innerHTML = lista.map(p => `<article class="produto"><span class="icone">${p.icone}</span><div><strong>${p.nome}</strong><p>${p.desc}</p>${real(p.preco)}</div><button class="principal" data-add="${produtos.indexOf(p)}">${p.cat === "Clássicos" || p.cat === "Especiais" ? "Escolher extras" : "Adicionar"}</button></article>`).join("") || "<p>Nada encontrado. Tente outro ingrediente.</p>";
 }
 
-function totais() {
-  const subtotal = carrinho.reduce((s, i) => s + unitario(i) * i.qtd, 0);
-  const entrega = $("#finalizar").modalidade.value === "Delivery" && carrinho.length ? LOJA.taxaEntrega : 0;
-  return { subtotal, entrega, total: subtotal + entrega };
-}
-
-function detalhes(item) {
-  return [
-    item.tipo && `Tipo: ${item.tipo}`,
-    item.tamanho && `Tamanho: ${item.tamanho}`,
-    item.extras?.length && `Adicionais: ${item.extras.join(", ")}`,
-    item.retirar?.length && `Retirar: ${item.retirar.join(", ")}`,
-    item.obs && `Observação: ${item.obs}`
-  ].filter(Boolean);
-}
-
-function desenharCardapio() {
-  const categorias = [...new Set(PRODUTOS.map((p) => p.categoria))];
-  $("#horario").textContent = LOJA.horario;
-  $("#categorias").innerHTML = categorias.map((c, n) => `<a href="#cat${n}">${c}</a>`).join("");
-  $("#cardapio").innerHTML = categorias.map((c, n) => `
-    <h2 id="cat${n}">${c}</h2>
-    <div class="grade">${PRODUTOS.filter((p) => p.categoria === c).map((p) => `
-      <article>
-        <div class="foto">${p.imagem ? `<img src="${p.imagem}" alt="${p.nome}">` : p.emoji}</div>
-        <h3>${p.nome}</h3>
-        <p>${p.descricao}</p>
-        <strong>${real(p.preco)}</strong>
-        <button class="principal" data-add="${p.id}">Adicionar ao carrinho</button>
-      </article>`).join("")}
-    </div>`).join("");
-}
-
-function desenharCarrinho() {
+function render() {
   localStorage.setItem("carrinho", JSON.stringify(carrinho));
-  $("#contador").textContent = carrinho.reduce((s, i) => s + i.qtd, 0);
-  $("#itens").innerHTML = carrinho.map((i, n) => `
-    <div class="item">
-      <b>${produto(i.id).nome}</b> <span>${real(unitario(i) * i.qtd)}</span>
-      <small>${detalhes(i).map(limpo).join("<br>")}</small>
-      <div>
-        <button data-acao="menos" data-n="${n}" aria-label="Diminuir">−</button> ${i.qtd}
-        <button data-acao="mais" data-n="${n}" aria-label="Aumentar">+</button>
-        ${produto(i.id).personalizar ? `<button data-acao="editar" data-n="${n}">Editar</button>` : ""}
-        <button data-acao="remover" data-n="${n}">Remover</button>
-      </div>
-    </div>`).join("") || "<p>Carrinho vazio. Escolha um item no cardápio.</p>";
-  const t = totais();
-  $("#totais").innerHTML = `<p>Subtotal: ${real(t.subtotal)}<br>Entrega: ${real(t.entrega)}</p><h3>Total: ${real(t.total)}</h3>`;
+  const tipo = form.tipo.value;
+  const soma = carrinho.reduce((t,i) => t + i.preco * i.qtd, 0);
+  $("#itens").innerHTML = carrinho.map((i,n) => `<div class="item"><span>${i.qtd}x ${i.nome}<br><small>${i.detalhe}</small></span><span><button type="button" data-n="${n}" data-d="-1">−</button> <button type="button" data-n="${n}" data-d="1">+</button></span></div>`).join("") || "<p>Escolha um lanche no cardápio.</p>";
+  $("#total").textContent = "Total: " + real(soma + (soma && tipo === "entrega" ? TAXA : 0));
+  $("#tempo").textContent = tipo === "entrega" ? "Entrega em cerca de 35 a 50 minutos" : "Pronto para retirar em cerca de 15 a 25 minutos";
+  form.endereco.hidden = tipo === "retirada";
+  form.endereco.required = tipo === "entrega";
+  $("#atalho").textContent = `Ver carrinho (${carrinho.reduce((t,i) => t + i.qtd, 0)})`;
 }
 
-// Tela de personalização (serve para adicionar e editar)
-let editando = null;
-let atual = null;
-
-function abrirMontagem(id, indice = null) {
-  atual = id;
-  editando = indice;
-  const p = produto(id);
-  const item = indice === null ? { qtd: 1 } : carrinho[indice];
-  const select = (nome, lista, valor) => `<select name="${nome}">${lista.map((o) =>
-    `<option value="${o.nome}" ${o.nome === valor ? "selected" : ""}>${o.nome}${o.preco ? ` (+${real(o.preco)})` : ""}</option>`).join("")}</select>`;
-  const caixas = (nome, lista, marcados = []) => lista.map((o) =>
-    `<label class="caixa"><input type="checkbox" name="${nome}" value="${o.nome}" ${marcados.includes(o.nome) ? "checked" : ""}> ${o.nome}${o.preco ? ` (+${real(o.preco)})` : ""}</label>`).join("");
-
-  $("#form-montagem").innerHTML = `
-    <div class="topo"><h2>${p.nome}</h2><button value="cancelar" formnovalidate>Fechar</button></div>
-    <label>Tipo de hambúrguer${select("tipo", TIPOS, item.tipo)}</label>
-    <label>Tamanho${select("tamanho", TAMANHOS, item.tamanho)}</label>
-    <fieldset><legend>Adicionais</legend>${caixas("extras", EXTRAS, item.extras)}</fieldset>
-    <fieldset><legend>Retirar ingredientes</legend>${caixas("retirar", p.ingredientes.map((nome) => ({ nome })), item.retirar)}</fieldset>
-    <label>Quantidade<input name="qtd" type="number" min="1" max="50" value="${item.qtd}" required></label>
-    <label>Observações<textarea name="obs" maxlength="200">${limpo(item.obs || "")}</textarea></label>
-    <button class="principal" value="salvar" id="salvar"></button>`;
-  atualizarPreco();
-  $("#montagem").showModal();
-}
-
-function lerMontagem() {
-  const f = new FormData($("#form-montagem"));
-  return {
-    id: atual, tipo: f.get("tipo"), tamanho: f.get("tamanho"),
-    extras: f.getAll("extras"), retirar: f.getAll("retirar"),
-    qtd: Math.max(1, parseInt(f.get("qtd"), 10) || 1), obs: f.get("obs").trim()
+function personalizar(p) {
+  const comExtras = p.cat === "Clássicos" || p.cat === "Especiais";
+  $("#modal").innerHTML = `<form method="dialog"><h2>${p.nome}</h2>
+    ${comExtras ? extras.map(([n,v],i) => `<label><input type="checkbox" value="${i}"> ${n} (+ ${real(v)})</label>`).join("") : ""}
+    <input id="obs" placeholder="${comExtras ? "Observação, ex.: sem cebola" : "Observação"}">
+    <button value="ok" class="principal">Colocar no carrinho</button> <button value="nao">Voltar</button></form>`;
+  $("#modal").returnValue = "";
+  $("#modal").onclose = () => {
+    if ($("#modal").returnValue !== "ok") return;
+    const sel = [...$("#modal").querySelectorAll(":checked")].map(c => extras[c.value]);
+    const obs = $("#obs").value.replace(/[<>]/g, "");
+    carrinho.push({nome:p.nome, qtd:1, preco:p.preco + sel.reduce((t,e) => t + e[1], 0), detalhe:[...sel.map(e => e[0]), obs].filter(Boolean).join(", ")});
+    render();
   };
+  $("#modal").showModal();
 }
 
-function atualizarPreco() {
-  const item = lerMontagem();
-  $("#salvar").textContent = `${editando === null ? "Adicionar" : "Salvar"} ${real(unitario(item) * item.qtd)}`;
+function andamento() {
+  const pedido = JSON.parse(localStorage.getItem("pedido") || "null");
+  const box = $("#andamento");
+  box.hidden = !pedido;
+  if (!pedido) return;
+  const total = DURACAO[pedido.tipo] * 60000;
+  const pct = Math.min((Date.now() - pedido.inicio) / total, 1);
+  const passos = [...etapas, ...(pedido.tipo === "entrega" ? ["Saiu para entrega","Entregue"] : ["Pronto para retirar"])];
+  const atual = Math.floor(pct * (passos.length - 1));
+  const resta = Math.ceil((1 - pct) * DURACAO[pedido.tipo]);
+  box.innerHTML = `<h2>Andamento do pedido</h2><progress value="${pct}"></progress><p>${resta ? "Previsão: faltam " + resta + " min" : passos.at(-1)}</p><ul>${passos.map((e,i) => `<li class="${i <= atual ? "feito" : ""}">${e}</li>`).join("")}</ul><button type="button" id="limpar">Fechar acompanhamento</button>`;
 }
 
-$("#form-montagem").addEventListener("input", atualizarPreco);
-$("#form-montagem").addEventListener("submit", (e) => {
-  if (e.submitter?.value !== "salvar") return;
-  if (editando === null) carrinho.push(lerMontagem());
-  else carrinho[editando] = lerMontagem();
-  desenharCarrinho();
-});
-
-$("#cardapio").addEventListener("click", (e) => {
-  const id = e.target.dataset.add;
-  if (!id) return;
-  if (produto(id).personalizar) return abrirMontagem(id);
-  const igual = carrinho.find((i) => i.id === id);
-  if (igual) igual.qtd++;
-  else carrinho.push({ id, qtd: 1 });
-  desenharCarrinho();
-});
-
-$("#itens").addEventListener("click", (e) => {
-  const { acao, n } = e.target.dataset;
-  if (!acao) return;
-  const i = Number(n);
-  if (acao === "editar") return abrirMontagem(carrinho[i].id, i);
-  if (acao === "mais") carrinho[i].qtd++;
-  if (acao === "menos") carrinho[i].qtd--;
-  if (acao === "remover" || carrinho[i].qtd < 1) carrinho.splice(i, 1);
-  desenharCarrinho();
-});
-
-$("#abrir-carrinho").onclick = () => $("#carrinho").showModal();
-$("[data-fechar]").onclick = () => $("#carrinho").close();
-
-$("#finalizar").addEventListener("change", () => {
-  const f = $("#finalizar");
-  const retirada = f.modalidade.value === "Retirada";
-  $("#endereco").hidden = retirada;
-  $("#endereco").disabled = retirada;
-  $("#campo-troco").hidden = f.pagamento.value !== "Dinheiro";
-  desenharCarrinho();
-});
-
-$("#finalizar").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = e.target;
-  const d = Object.fromEntries(new FormData(f));
-  const t = totais();
-  const erro = (msg) => ($("#erro").textContent = msg);
-
-  if (!carrinho.length) return erro("Adicione pelo menos um item ao carrinho.");
-  const vazio = [...f.elements].find((c) => c.required && !c.matches(":disabled") && !c.value.trim());
-  if (vazio) {
-    vazio.focus();
-    return erro("Preencha o campo destacado.");
+document.addEventListener("click", e => {
+  const d = e.target.dataset;
+  if (d.cat) { categoria = d.cat; menu(); }
+  if (d.add) personalizar(produtos[d.add]);
+  if (d.n) {
+    carrinho[d.n].qtd += Number(d.d);
+    carrinho = carrinho.filter(i => i.qtd > 0);
+    render();
   }
-  if (d.pagamento === "Dinheiro" && d.troco && Number(d.troco) < t.total)
-    return erro("O valor para troco é menor que o total.");
-  erro("");
-
-  const itens = carrinho.map((i) =>
-    [`Produto: ${produto(i.id).nome}`, `Quantidade: ${i.qtd}`, ...detalhes(i), `Valor: ${real(unitario(i) * i.qtd)}`].join("\n"));
-
-  const mensagem = [
-    "🍔 NOVO PEDIDO", "", `Cliente: ${d.nome.trim()}`, "", itens.join("\n\n"), "",
-    `Subtotal: ${real(t.subtotal)}`, `Entrega: ${real(t.entrega)}`, `TOTAL: ${real(t.total)}`, "",
-    `Entrega: ${d.modalidade}`,
-    d.modalidade === "Delivery" && `Endereço: ${d.rua}, ${d.numero}${d.complemento ? ` - ${d.complemento}` : ""}`,
-    `Pagamento: ${d.pagamento}`,
-    d.pagamento === "Dinheiro" && d.troco && `Troco para: ${real(Number(d.troco))}`,
-    d.obs.trim() && `Observações: ${d.obs.trim()}`
-  ].filter((linha) => linha !== false && linha !== "" || linha === "").join("\n");
-
-  window.open(`https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(mensagem)}`, "_blank");
+  if (e.target.id === "limpar") { localStorage.removeItem("pedido"); andamento(); }
+});
+$("#busca").addEventListener("input", menu);
+form.addEventListener("change", render);
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!carrinho.length) return alert("Adicione um item ao carrinho.");
+  const tipo = form.tipo.value;
+  const linhas = carrinho.map(i => `${i.qtd}x ${i.nome}${i.detalhe ? " (" + i.detalhe + ")" : ""}`);
+  const msg = [`Pedido de ${form.nome.value}`, ...linhas, tipo === "entrega" ? "Entregar em: " + form.endereco.value : "Retirar na loja", "Pagamento: " + form.pagamento.value, $("#total").textContent].join("\n");
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+  localStorage.setItem("pedido", JSON.stringify({tipo, inicio:Date.now()}));
+  carrinho = [];
+  render();
+  andamento();
+  $("#andamento").scrollIntoView();
 });
 
-desenharCardapio();
-desenharCarrinho();
+menu();
+render();
+andamento();
+setInterval(andamento, 5000);
