@@ -1,61 +1,38 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PedidoExpress | Hamburgueria</title>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PedidoExpress</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <a class="logo" href="#">🍔 PedidoExpress</a>
-    <button id="abrir-carrinho">🛒 Carrinho <b id="contador">0</b></button>
-  </header>
-
-  <section class="banner">
-    <div>
-      <h1>Monte seu lanche e peça pelo WhatsApp</h1>
-      <p id="horario"></p>
-      <a href="#cardapio">Ver cardápio</a>
-    </div>
-    <span aria-hidden="true">🍔🍟🥤</span>
+<header><h1>PedidoExpress</h1><a href="#carrinho" id="atalho">Ver carrinho</a></header>
+<main>
+  <section>
+    <input id="busca" type="search" placeholder="Buscar lanche ou ingrediente" aria-label="Buscar">
+    <nav id="categorias"></nav>
+    <div id="cardapio"></div>
   </section>
-
-  <nav id="categorias"></nav>
-  <main id="cardapio"></main>
-
-  <dialog id="montagem">
-    <form id="form-montagem" method="dialog"></form>
-  </dialog>
-
-  <dialog id="carrinho">
-    <div class="topo"><h2>Seu pedido</h2><button data-fechar>Fechar</button></div>
+  <aside id="carrinho">
+    <section id="andamento" hidden></section>
+    <h2>Seu carrinho</h2>
     <div id="itens"></div>
-    <div id="totais"></div>
-    <form id="finalizar" novalidate>
-      <label>Nome<input name="nome" required></label>
-      <label>Recebimento
-        <select name="modalidade"><option>Delivery</option><option>Retirada</option></select>
-      </label>
-      <fieldset id="endereco">
-        <label>Endereço (rua e bairro)<input name="rua" required></label>
-        <label>Número<input name="numero" required></label>
-        <label>Complemento<input name="complemento"></label>
+    <form id="form">
+      <fieldset>
+        <label><input type="radio" name="tipo" value="entrega" checked> Entrega (+ R$ 5,00)</label>
+        <label><input type="radio" name="tipo" value="retirada"> Retirar na loja</label>
       </fieldset>
-      <label>Pagamento
-        <select name="pagamento" required><option value="">Escolha</option><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
-      </label>
-      <label id="campo-troco" hidden>Troco para quanto? (deixe vazio se não precisar)<input name="troco" type="number" step="0.01" min="0"></label>
-      <label>Observações<textarea name="obs"></textarea></label>
-      <p id="erro" role="alert"></p>
-      <button class="principal">Finalizar pedido pelo WhatsApp</button>
+      <p id="tempo"></p>
+      <input name="nome" placeholder="Seu nome" required>
+      <input name="endereco" placeholder="Rua, número e bairro" required>
+      <select name="pagamento"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
+      <p id="total"></p>
+      <button>Enviar pedido pelo WhatsApp</button>
     </form>
-  </dialog>
-
-  <script src="produtos.js"></script>
-  <script src="script.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="extras.js"></script>
+  </aside>
+</main>
+<dialog id="modal"></dialog>
+<script src="script.js"></script>
 </body>
 </html>
